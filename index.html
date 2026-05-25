@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <title>Days Since August 1, 2025</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <section class="counter-card" aria-labelledby="counter-heading">
+      <h1 id="counter-heading">Days Since August 1, 2025</h1>
+      <p class="day-count" id="day-count" aria-live="polite">—</p>
+      <p class="today-label" id="today-label">—</p>
+    </section>
+
+    <section class="search-card">
+      <details class="search-toggle">
+        <summary>Search date</summary>
+
+        <div class="search-panel">
+          <p class="search-hint">Pick any date to see how many days have passed since August 1, 2025.</p>
+
+          <form id="date-search-form" class="search-form">
+            <label for="date-input" class="search-label">Date</label>
+            <div class="search-row">
+              <input type="date" id="date-input" name="date" required>
+              <button type="submit">Search</button>
+            </div>
+          </form>
+
+          <div class="search-result" id="search-result" aria-live="polite" hidden>
+            <p class="search-result-date" id="search-result-date"></p>
+            <p class="search-result-count" id="search-result-count"></p>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #000;
+  --bg-card: #0d0d0d;
+  --bg-elevated: #141414;
+  --gold: #d4af37;
+  --gold-bright: #f5d76e;
+  --text: #e8c547;
+  --text-muted: #c9a84c;
+  --border: rgba(212, 175, 55, 0.2);
+  --border-hover: rgba(212, 175, 55, 0.55);
+  --glow-rest: 0 0 6px rgba(212, 175, 55, 0.06);
+  --glow-hover: 0 0 20px rgba(212, 175, 55, 0.45), 0 0 40px rgba(212, 175, 55, 0.2);
+  --glow-focus: 0 0 24px rgba(245, 215, 110, 0.55), 0 0 48px rgba(212, 175, 55, 0.25);
+  --glow-text-hover: 0 0 16px rgba(245, 215, 110, 0.65), 0 0 32px rgba(212, 175, 55, 0.35);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(212, 175, 55, 0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.3s ease;
+}
+
+@media (hover: hover) {
+  body:has(.counter-card:hover, .search-card:hover)::before {
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(212, 175, 55, 0.07) 0%, transparent 60%);
+  }
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 3vw, 1.5rem);
+}
+
+.counter-card,
+.search-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--glow-rest);
+  padding: clamp(1.25rem, 4vw, 1.75rem);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .counter-card:hover,
+  .search-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--glow-hover);
+  }
+
+  .counter-card:hover .day-count,
+  .counter-card:hover h1 {
+    text-shadow: var(--glow-text-hover);
+  }
+
+  .search-result:hover .search-result-count {
+    text-shadow: var(--glow-text-hover);
+  }
+}
+
+.counter-card {
+  text-align: center;
+}
+
+.counter-card h1 {
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.02em;
+  transition: text-shadow 0.3s ease;
+}
+
+.day-count {
+  font-size: clamp(2.5rem, 12vw, 3.5rem);
+  font-weight: 700;
+  color: var(--gold-bright);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  transition: text-shadow 0.3s ease;
+}
+
+.today-label {
+  margin-top: 0.75rem;
+  font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+  color: var(--text-muted);
+}
+
+.search-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.search-toggle summary {
+  list-style: none;
+  cursor: pointer;
+  padding: clamp(1rem, 3vw, 1.35rem) clamp(1.25rem, 4vw, 1.5rem);
+  font-size: clamp(0.95rem, 2.5vw, 1rem);
+  font-weight: 600;
+  color: var(--gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+  transition: background 0.2s ease, text-shadow 0.3s ease;
+}
+
+.search-toggle summary::-webkit-details-marker {
+  display: none;
+}
+
+.search-toggle summary::after {
+  content: "▸";
+  font-size: 0.85rem;
+  color: var(--gold);
+  transition: transform 0.2s ease, filter 0.3s ease;
+}
+
+.search-toggle[open] summary::after {
+  transform: rotate(90deg);
+}
+
+@media (hover: hover) {
+  .search-toggle summary:hover {
+    background: var(--bg-elevated);
+    text-shadow: var(--glow-text-hover);
+  }
+
+  .search-toggle summary:hover::after {
+    filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.7));
+  }
+}
+
+.search-panel {
+  padding: 0 clamp(1.25rem, 4vw, 1.5rem) clamp(1.25rem, 4vw, 1.5rem);
+  border-top: 1px solid var(--border);
+}
+
+.search-hint {
+  font-size: clamp(0.85rem, 2.5vw, 0.9rem);
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  padding-top: 1rem;
+  line-height: 1.5;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.search-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.search-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.search-row input[type="date"] {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--text);
+  color-scheme: dark;
+  box-shadow: var(--glow-rest);
+  transition: border-color 0.2s ease, box-shadow 0.3s ease;
+}
+
+.search-row input[type="date"]:focus {
+  outline: none;
+  border-color: var(--gold-bright);
+  box-shadow: var(--glow-focus);
+}
+
+.search-row button {
+  padding: 0.6rem 1.15rem;
+  background: linear-gradient(180deg, #c9a227 0%, #8a7428 100%);
+  color: #000;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--glow-rest);
+  transition: transform 0.15s ease, box-shadow 0.3s ease, filter 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .search-row button:hover {
+    filter: brightness(1.15);
+    border-color: var(--gold-bright);
+    box-shadow: var(--glow-hover);
+    transform: translateY(-1px);
+  }
+}
+
+.search-row button:active {
+  transform: translateY(0);
+  box-shadow: var(--glow-focus);
+}
+
+.search-row button:focus-visible {
+  outline: none;
+  box-shadow: var(--glow-focus);
+}
+
+.search-result {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.search-result-date {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.search-result-count {
+  font-size: clamp(1.75rem, 8vw, 2.25rem);
+  font-weight: 700;
+  color: var(--gold-bright);
+  transition: text-shadow 0.3s ease;
+}
+
+@media (max-width: 400px) {
+  .search-row {
+    flex-direction: column;
+  }
+
+  .search-row button {
+    width: 100%;
+  }
+}
+
+@media (min-width: 480px) {
+  .app {
+    max-width: 440px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counter-card,
+  .search-card,
+  .search-toggle summary,
+  .search-row button,
+  .search-row input[type="date"],
+  .day-count,
+  .counter-card h1,
+  .search-result-count {
+    transition: none;
+  }
+}
