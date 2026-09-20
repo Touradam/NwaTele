@@ -1,5 +1,5 @@
-/* NwaTele - futuristic WebGL background
-   Slow-drifting gold/iridescent particle constellation with mouse parallax.
+/* NwaTele - Midnight Champagne WebGL background
+   Slow-drifting champagne-gold particle constellation with mouse parallax.
    Falls back to a static CSS gradient (body.no-webgl) when unavailable. */
 (function () {
   "use strict";
@@ -40,10 +40,10 @@
   camera.position.set(0, 0, 9);
 
   var PALETTE = [
-    { hex: 0xd4af37, weight: 0.45 },  // gold
-    { hex: 0xf5d76e, weight: 0.35 },  // bright gold
-    { hex: 0x7dd3fc, weight: 0.11 },  // faint cyan
-    { hex: 0xa78bfa, weight: 0.09 },  // faint violet
+    { hex: 0xc4a35a, weight: 0.5 },   // champagne gold
+    { hex: 0xe2c887, weight: 0.3 },   // light champagne
+    { hex: 0x9a7b3c, weight: 0.15 },  // deep gold
+    { hex: 0xeceae4, weight: 0.05 },  // warm white sparkle
   ];
 
   function pickColor() {
