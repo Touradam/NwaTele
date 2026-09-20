@@ -1,6 +1,17 @@
 const ANCHOR_DATE = new Date(2025, 7, 1);
 const MS_PER_DAY = 86400000;
 
+const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+function hasGsap() {
+  return typeof window.gsap !== "undefined";
+}
+
+function motionOK() {
+  return !reduceMotionQuery.matches && hasGsap();
+}
+
 let lastKnownDays;
 
 function stripTime(date) {
@@ -24,12 +35,174 @@ function formatDate(date) {
   });
 }
 
-function updateCounter() {
+/* ---------- motion layer ---------- */
+
+function countUp(element, target) {
+  element.setAttribute("aria-live", "off");
+  const state = { value: 0 };
+  gsap.to(state, {
+    value: target,
+    duration: 1.2,
+    ease: "power2.out",
+    onUpdate() {
+      element.textContent = String(Math.round(state.value));
+    },
+    onComplete() {
+      element.textContent = String(target);
+      element.setAttribute("aria-live", "polite");
+    },
+  });
+}
+
+function animateValueChange(element) {
+  if (!motionOK()) return;
+  gsap.fromTo(
+    element,
+    { y: 14, opacity: 0 },
+    { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }
+  );
+}
+
+function playEntrance(days) {
+  const cards = document.querySelectorAll(".counter-card, .search-card");
+  const dayEl = document.getElementById("day-count");
+  const todayLabel = document.getElementById("today-label");
+
+  gsap.set(cards, { opacity: 0, y: 26 });
+  gsap.set(todayLabel, { opacity: 0 });
+
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  tl.to(cards, { opacity: 1, y: 0, duration: 0.8, stagger: 0.14 })
+    .to(todayLabel, { opacity: 1, duration: 0.5 }, "-=0.35")
+    .add(() => countUp(dayEl, days), "-=0.6");
+}
+
+function initTilt() {
+  const MAX_DEG = 6;
+
+  document.querySelectorAll(".counter-card, .search-card").forEach((card) => {
+    if (!hasGsap()) card.classList.add("tilt-fallback");
+
+    card.addEventListener("pointermove", (event) => {
+      if (reduceMotionQuery.matches) return;
+
+      const rect = card.getBoundingClientRect();
+      const px = (event.clientX - rect.left) / rect.width - 0.5;
+      const py = (event.clientY - rect.top) / rect.height - 0.5;
+      const rotateX = (-py * MAX_DEG).toFixed(2);
+      const rotateY = (px * MAX_DEG).toFixed(2);
+
+      card.style.setProperty("--mx", `${((px + 0.5) * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${((py + 0.5) * 100).toFixed(1)}%`);
+
+      if (hasGsap()) {
+        gsap.to(card, {
+          rotationX: rotateX,
+          rotationY: rotateY,
+          transformPerspective: 1000,
+          duration: 0.5,
+          ease: "power2.out",
+        });
+      } else {
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      }
+    });
+
+    card.addEventListener("pointerleave", () => {
+      if (hasGsap()) {
+        gsap.to(card, {
+          rotationX: 0,
+          rotationY: 0,
+          duration: 0.7,
+          ease: "elastic.out(1, 0.6)",
+        });
+      } else {
+        card.style.transform = "";
+      }
+    });
+  });
+}
+
+function initMagnetic() {
+  const button = document.querySelector(".search-row button");
+  if (!button) return;
+
+  button.addEventListener("pointermove", (event) => {
+    if (reduceMotionQuery.matches) return;
+
+    const rect = button.getBoundingClientRect();
+    const x = (event.clientX - rect.left - rect.width / 2) * 0.25;
+    const y = (event.clientY - rect.top - rect.height / 2) * 0.35;
+    button.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+  });
+
+  button.addEventListener("pointerleave", () => {
+    button.style.translate = "0px 0px";
+  });
+}
+
+function initDetailsAnimation() {
+  const details = document.querySelector(".search-toggle");
+  if (!details) return;
+
+  const summary = details.querySelector("summary");
+  const panel = details.querySelector(".search-panel");
+  let animating = false;
+
+  summary.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (animating) return;
+
+    if (!motionOK()) {
+      details.open = !details.open;
+      return;
+    }
+
+    animating = true;
+
+    if (details.open) {
+      panel.style.height = `${panel.scrollHeight}px`;
+      panel.style.overflow = "hidden";
+      gsap.to(panel, {
+        height: 0,
+        opacity: 0,
+        duration: 0.4,
+        ease: "power2.inOut",
+        onComplete() {
+          details.open = false;
+          panel.style.cssText = "";
+          animating = false;
+        },
+      });
+    } else {
+      details.open = true;
+      const targetHeight = panel.scrollHeight;
+      panel.style.cssText = "height: 0px; opacity: 0; overflow: hidden;";
+      gsap.to(panel, {
+        height: targetHeight,
+        opacity: 1,
+        duration: 0.45,
+        ease: "power2.out",
+        onComplete() {
+          panel.style.cssText = "";
+          animating = false;
+        },
+      });
+    }
+  });
+}
+
+/* ---------- counter logic ---------- */
+
+function updateCounter(animate) {
   const today = getToday();
   const days = daysSinceAnchor(today);
 
-  document.getElementById("day-count").textContent = String(days);
+  const dayEl = document.getElementById("day-count");
+  dayEl.textContent = String(days);
   document.getElementById("today-label").textContent = `Today: ${formatDate(today)}`;
+
+  if (animate) animateValueChange(dayEl);
 }
 
 function parseInputDate(value) {
@@ -45,15 +218,28 @@ function handleSearch(event) {
   const days = daysSinceAnchor(selected);
 
   document.getElementById("search-result-date").textContent = formatDate(selected);
-  document.getElementById("search-result-count").textContent = String(days);
+
+  const countEl = document.getElementById("search-result-count");
+  countEl.textContent = String(days);
 
   const result = document.getElementById("search-result");
   result.hidden = false;
+
+  animateValueChange(countEl);
 }
 
 function init() {
-  updateCounter();
-  lastKnownDays = daysSinceAnchor(getToday());
+  const dayEl = document.getElementById("day-count");
+  const days = daysSinceAnchor(getToday());
+  lastKnownDays = days;
+
+  document.getElementById("today-label").textContent = `Today: ${formatDate(getToday())}`;
+
+  if (motionOK()) {
+    playEntrance(days);
+  } else {
+    dayEl.textContent = String(days);
+  }
 
   document.getElementById("date-search-form").addEventListener("submit", handleSearch);
 
@@ -62,9 +248,16 @@ function init() {
     const currentDays = daysSinceAnchor(today);
     if (currentDays !== lastKnownDays) {
       lastKnownDays = currentDays;
-      updateCounter();
+      updateCounter(true);
     }
   }, 60000);
+
+  initDetailsAnimation();
+
+  if (finePointerQuery.matches) {
+    initTilt();
+    initMagnetic();
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);
