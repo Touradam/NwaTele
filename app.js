@@ -26,6 +26,34 @@ function daysSinceAnchor(date) {
   return Math.floor((stripTime(date) - ANCHOR_DATE) / MS_PER_DAY);
 }
 
+function diffYMD(from, to) {
+  let start = stripTime(from);
+  let end = stripTime(to);
+  if (end < start) [start, end] = [end, start];
+
+  let years = end.getFullYear() - start.getFullYear();
+  let months = end.getMonth() - start.getMonth();
+  let days = end.getDate() - start.getDate();
+
+  if (days < 0) {
+    months -= 1;
+    days += new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+  return { years, months, days };
+}
+
+function formatBreakdown({ years, months, days }) {
+  const parts = [];
+  if (years) parts.push(`${years} year${years === 1 ? "" : "s"}`);
+  if (months) parts.push(`${months} month${months === 1 ? "" : "s"}`);
+  if (days || parts.length === 0) parts.push(`${days} day${days === 1 ? "" : "s"}`);
+  return parts.join(", ");
+}
+
 function formatDate(date) {
   return date.toLocaleDateString("en-US", {
     weekday: "long",
@@ -67,13 +95,14 @@ function playEntrance(days) {
   const cards = document.querySelectorAll(".counter-card, .search-card");
   const dayEl = document.getElementById("day-count");
   const todayLabel = document.getElementById("today-label");
+  const breakdownEl = document.getElementById("day-breakdown");
 
   gsap.set(cards, { opacity: 0, y: 26 });
-  gsap.set(todayLabel, { opacity: 0 });
+  gsap.set([todayLabel, breakdownEl], { opacity: 0 });
 
   const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
   tl.to(cards, { opacity: 1, y: 0, duration: 0.8, stagger: 0.14 })
-    .to(todayLabel, { opacity: 1, duration: 0.5 }, "-=0.35")
+    .to([todayLabel, breakdownEl], { opacity: 1, duration: 0.5 }, "-=0.35")
     .add(() => countUp(dayEl, days), "-=0.6");
 }
 
@@ -201,6 +230,7 @@ function updateCounter(animate) {
   const dayEl = document.getElementById("day-count");
   dayEl.textContent = String(days);
   document.getElementById("today-label").textContent = `Today: ${formatDate(today)}`;
+  document.getElementById("day-breakdown").textContent = formatBreakdown(diffYMD(ANCHOR_DATE, today));
 
   if (animate) animateValueChange(dayEl);
 }
@@ -221,6 +251,9 @@ function handleSearch(event) {
 
   const countEl = document.getElementById("search-result-count");
   countEl.textContent = String(days);
+  document.getElementById("search-result-breakdown").textContent = formatBreakdown(
+    diffYMD(ANCHOR_DATE, selected)
+  );
 
   const result = document.getElementById("search-result");
   result.hidden = false;
@@ -234,6 +267,9 @@ function init() {
   lastKnownDays = days;
 
   document.getElementById("today-label").textContent = `Today: ${formatDate(getToday())}`;
+  document.getElementById("day-breakdown").textContent = formatBreakdown(
+    diffYMD(ANCHOR_DATE, getToday())
+  );
 
   if (motionOK()) {
     playEntrance(days);
